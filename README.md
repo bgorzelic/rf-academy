@@ -18,6 +18,7 @@ stumbling block), adaptive to anxiety / focus / retention profiles.
 - `prototype/rf-loop.html` — self-contained working proof (open in a browser).
 - `docs/2026-07-13-rf-academy-design.md` — the authoritative design.
 - `docs/PLANNING.md` — original idea + decision capture.
+- `docs/RESOURCES.md` — curated RF / Wi-Fi / certification starter shelf.
 
 ## Next
 Scaffold the real app: **Next.js + React**, static export → Cloudflare Pages, physics isolated as a
