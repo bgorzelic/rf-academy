@@ -1,0 +1,629 @@
+<title>RF Academy — The Loop (dB · dBm · EIRP)</title>
+<style>
+  :root{
+    --ground:#f5f7fa; --surface:#ffffff; --surface-2:#eef2f7; --line:#dde4ec;
+    --ink:#1b2531; --muted:#5d6b7d; --faint:#8695a6;
+    --accent:#0b8fc7; --accent-soft:#d6eefb; --accent-ink:#065a80;
+    --warm:#d98a12; --warm-soft:#fbeccd;
+    --good:#0f9d6b; --good-soft:#d5f2e6;
+    --shadow:0 1px 2px rgba(20,40,60,.06),0 8px 28px rgba(20,40,60,.08);
+    --r:16px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#0c1117; --surface:#141b24; --surface-2:#1b2530; --line:#26323f;
+      --ink:#e7eef6; --muted:#9db0c2; --faint:#6b7d90;
+      --accent:#3fb7ec; --accent-soft:#0f2c3d; --accent-ink:#9fdcf7;
+      --warm:#f0b24a; --warm-soft:#38290f;
+      --good:#3ed49b; --good-soft:#0e2e22;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 34px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="light"]{
+    --ground:#f5f7fa; --surface:#ffffff; --surface-2:#eef2f7; --line:#dde4ec;
+    --ink:#1b2531; --muted:#5d6b7d; --faint:#8695a6;
+    --accent:#0b8fc7; --accent-soft:#d6eefb; --accent-ink:#065a80;
+    --warm:#d98a12; --warm-soft:#fbeccd; --good:#0f9d6b; --good-soft:#d5f2e6;
+    --shadow:0 1px 2px rgba(20,40,60,.06),0 8px 28px rgba(20,40,60,.08);
+  }
+  :root[data-theme="dark"]{
+    --ground:#0c1117; --surface:#141b24; --surface-2:#1b2530; --line:#26323f;
+    --ink:#e7eef6; --muted:#9db0c2; --faint:#6b7d90;
+    --accent:#3fb7ec; --accent-soft:#0f2c3d; --accent-ink:#9fdcf7;
+    --warm:#f0b24a; --warm-soft:#38290f; --good:#3ed49b; --good-soft:#0e2e22;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 34px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;
+    -webkit-font-smoothing:antialiased}
+  .num{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+  .wrap{max-width:760px;margin:0 auto;padding:22px 20px 80px}
+
+  /* header */
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px 18px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px}
+  .brand .dot{width:11px;height:11px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 4px var(--accent-soft)}
+  .brand small{display:block;font-weight:500;color:var(--faint);letter-spacing:.3px;font-size:11px;
+    text-transform:uppercase}
+  .theme-btn{background:var(--surface);border:1px solid var(--line);color:var(--muted);
+    border-radius:10px;padding:7px 11px;cursor:pointer;font-size:13px}
+  .theme-btn:hover{color:var(--ink)}
+
+  /* beat rail */
+  .rail{display:flex;gap:6px;margin:0 2px 22px}
+  .rail .seg{flex:1;display:flex;flex-direction:column;gap:6px;align-items:center}
+  .rail .bar{height:5px;width:100%;border-radius:99px;background:var(--surface-2)}
+  .rail .seg.done .bar{background:var(--good)}
+  .rail .seg.active .bar{background:var(--accent)}
+  .rail .lbl{font-size:11px;color:var(--faint);letter-spacing:.3px;text-transform:uppercase}
+  .rail .seg.active .lbl{color:var(--accent-ink);font-weight:700}
+  .rail .seg.done .lbl{color:var(--good)}
+
+  /* card */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:var(--shadow);padding:28px 26px}
+  .eyebrow{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent-ink);
+    font-weight:700;margin:0 0 6px}
+  h1{font-size:clamp(26px,5vw,34px);line-height:1.12;margin:0 0 10px;letter-spacing:-.4px;
+    text-wrap:balance}
+  h2{font-size:clamp(21px,4vw,26px);line-height:1.15;margin:0 0 8px;letter-spacing:-.3px;
+    text-wrap:balance}
+  p.lede{color:var(--muted);font-size:16.5px;margin:0 0 18px}
+  p{margin:0 0 14px}
+
+  .btn{appearance:none;border:0;border-radius:12px;padding:13px 20px;font-size:15px;font-weight:650;
+    cursor:pointer;background:var(--accent);color:#fff;box-shadow:0 6px 16px -6px var(--accent);
+    transition:transform .06s ease,filter .15s ease}
+  .btn:hover{filter:brightness(1.06)} .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:var(--surface-2);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--accent-ink)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:22px}
+  .spacer{flex:1}
+
+  /* onboarding chips */
+  .chips{display:grid;gap:12px;margin:18px 0 4px}
+  .chip{display:flex;gap:14px;align-items:flex-start;text-align:left;padding:16px 18px;
+    background:var(--surface-2);border:1.5px solid var(--line);border-radius:14px;cursor:pointer;
+    transition:border-color .15s,background .15s}
+  .chip:hover{border-color:var(--accent)}
+  .chip.on{border-color:var(--accent);background:var(--accent-soft)}
+  .chip .ic{font-size:22px;line-height:1;margin-top:2px}
+  .chip b{display:block;font-size:15.5px;margin-bottom:2px}
+  .chip span{color:var(--muted);font-size:13.5px}
+  .chip .tick{margin-left:auto;color:var(--accent);font-weight:800;opacity:0;font-size:18px}
+  .chip.on .tick{opacity:1}
+
+  /* explainer */
+  canvas{width:100%;height:auto;display:block;border-radius:12px;background:var(--surface-2);
+    border:1px solid var(--line)}
+  .caption{min-height:70px;margin-top:16px;font-size:16.5px;color:var(--ink)}
+  .caption b{color:var(--accent-ink)}
+  .scenebar{display:flex;gap:6px;margin-top:14px}
+  .scenebar i{flex:1;height:4px;border-radius:99px;background:var(--surface-2);cursor:pointer}
+  .scenebar i.on{background:var(--accent)} .scenebar i.seen{background:var(--accent-soft)}
+
+  /* interactive */
+  .ctrls{display:grid;gap:18px;margin:8px 0 4px}
+  .ctrl label{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);
+    margin-bottom:7px;font-weight:600}
+  .ctrl label .v{color:var(--accent-ink);font-weight:700}
+  input[type=range]{width:100%;accent-color:var(--accent);height:26px}
+  .readout{margin-top:20px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;
+    padding:18px}
+  .stack{display:flex;height:44px;border-radius:9px;overflow:hidden;margin:6px 0 10px;
+    border:1px solid var(--line)}
+  .stack div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12.5px;
+    font-weight:700;min-width:0;overflow:hidden;white-space:nowrap;transition:flex-basis .25s ease}
+  .seg-tx{background:var(--accent)} .seg-gain{background:var(--good)}
+  .seg-loss{background:var(--warm);color:#3a2a08}
+  .eirp{font-size:15px;color:var(--muted)}
+  .eirp b{font-size:28px;color:var(--ink);letter-spacing:-.5px}
+  .hint{margin-top:12px;font-size:13.5px;color:var(--faint)}
+  .hint b{color:var(--warm)}
+
+  /* recall / sim */
+  .q{margin:4px 0 6px}
+  .q .stem{font-size:17px;font-weight:600;margin-bottom:14px}
+  .opts{display:grid;gap:10px}
+  .opt{text-align:left;padding:14px 16px;border-radius:12px;border:1.5px solid var(--line);
+    background:var(--surface-2);cursor:pointer;font-size:15px;color:var(--ink);transition:.12s}
+  .opt:hover{border-color:var(--accent)}
+  .opt.right{border-color:var(--good);background:var(--good-soft)}
+  .opt.chosen-wrong{border-color:var(--warm);background:var(--warm-soft)}
+  .fb{margin-top:16px;padding:15px 17px;border-radius:12px;font-size:14.5px;display:none}
+  .fb.show{display:block}
+  .fb.good{background:var(--good-soft);color:var(--ink);border:1px solid var(--good)}
+  .fb.soft{background:var(--warm-soft);color:var(--ink);border:1px solid var(--warm)}
+  .fb b{color:inherit}
+  .progress-note{font-size:13px;color:var(--faint);margin-top:4px}
+
+  /* space timeline */
+  .timeline{display:flex;align-items:center;gap:0;margin:22px 0 6px}
+  .timeline .node{display:flex;flex-direction:column;align-items:center;gap:8px;flex:0 0 auto}
+  .timeline .ball{width:16px;height:16px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 5px var(--accent-soft)}
+  .timeline .ball.future{background:var(--surface);border:2px solid var(--accent)}
+  .timeline .conn{flex:1;height:2px;background:var(--line);min-width:16px}
+  .timeline .t{font-size:12px;color:var(--muted);font-weight:600}
+  .timeline .t small{display:block;color:var(--faint);font-weight:400}
+
+  /* readiness */
+  .meter{margin:16px 0}
+  .meter .top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:7px;
+    color:var(--muted);font-weight:600}
+  .meter .top b{color:var(--ink)}
+  .track{height:12px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+  .track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--good));
+    width:0;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+  .pill{display:inline-flex;align-items:center;gap:7px;background:var(--good-soft);color:var(--good);
+    border:1px solid var(--good);padding:6px 12px;border-radius:99px;font-size:13px;font-weight:700}
+  .calm{background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:14px 16px;
+    font-size:14.5px;color:var(--ink);margin:16px 0;display:flex;gap:12px;align-items:flex-start}
+  .calm .ic{font-size:20px}
+  .fine{font-size:12.5px;color:var(--faint);margin-top:26px;text-align:center}
+  .breathe{width:74px;height:74px;border-radius:50%;margin:6px auto 2px;
+    background:radial-gradient(circle,var(--accent-soft),transparent 70%);
+    display:flex;align-items:center;justify-content:center}
+  .breathe span{width:30px;height:30px;border-radius:50%;background:var(--accent);
+    animation:br 8s ease-in-out infinite}
+  @keyframes br{0%,100%{transform:scale(.7)}50%{transform:scale(1.25)}}
+  @media (prefers-reduced-motion:reduce){.breathe span{animation:none}.track i{transition:none}}
+  .screen{display:none;animation:fade .35s ease} .screen.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="dot"></span><div>RF Academy<small>the loop · pilot</small></div></div>
+    <button class="theme-btn" id="themeBtn">◐ theme</button>
+  </header>
+
+  <div class="rail" id="rail"></div>
+
+  <!-- WELCOME -->
+  <section class="screen on" id="s-welcome">
+    <div class="card">
+      <p class="eyebrow">Cert prep, rebuilt for people it keeps failing</p>
+      <h1>You’re not bad at this. The way it was taught to you was bad at reaching you.</h1>
+      <p class="lede">Most study material throws a 600-page book at everyone and hopes. If you freeze on
+        tests, can’t focus through a wall of text, or it just never sticks — that’s a delivery problem,
+        not a you problem. This is a different delivery.</p>
+      <p>Here’s one concept — <b>dB, dBm & EIRP</b>, the thing that trips up almost everyone in RF —
+        run through the full loop: <b>watch → do → recall → lock it in → rehearse the exam.</b> Five
+        minutes. Low stakes. No red X’s.</p>
+      <div class="actions">
+        <button class="btn" onclick="go('onboard')">Start &nbsp;→</button>
+        <span class="progress-note">A working proof of the method · CWNA pilot</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ONBOARDING -->
+  <section class="screen" id="s-onboard">
+    <div class="card">
+      <p class="eyebrow">First — how does testing usually go?</p>
+      <h2>What trips you up? Pick anything that fits.</h2>
+      <p class="lede">This tunes the pace, the stakes, and how much we bring things back. You can be more
+        than one.</p>
+      <div class="chips" id="chips">
+        <button class="chip" data-k="anx"><span class="ic">🫀</span><div><b>I freeze on the test</b>
+          <span>I know it studying, then blank in the room.</span></div><span class="tick">✓</span></button>
+        <button class="chip" data-k="foc"><span class="ic">⚡</span><div><b>I can’t focus through it</b>
+          <span>Long reading loses me; my attention drifts fast.</span></div><span class="tick">✓</span></button>
+        <button class="chip" data-k="ret"><span class="ic">🧊</span><div><b>It doesn’t stick</b>
+          <span>I get it, then it’s gone a few days later.</span></div><span class="tick">✓</span></button>
+      </div>
+      <div class="actions">
+        <button class="btn" id="onbNext" onclick="finishOnboard()">That’s me &nbsp;→</button>
+        <button class="btn ghost" onclick="skipOnboard()">Skip</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WATCH -->
+  <section class="screen" id="s-watch">
+    <div class="card">
+      <p class="eyebrow">Beat 1 · Watch</p>
+      <h2>See it move — don’t read about it.</h2>
+      <p class="lede" id="watchIntro">A 90-second animated walk-through. It plays itself; replay any part.</p>
+      <canvas id="cv" width="1120" height="500"></canvas>
+      <div class="scenebar" id="scenebar"></div>
+      <div class="caption" id="caption"></div>
+      <div class="actions">
+        <button class="btn ghost" id="playBtn" onclick="togglePlay()">⏸ Pause</button>
+        <button class="btn ghost" onclick="replay()">↻ Replay</button>
+        <div class="spacer"></div>
+        <button class="btn" id="watchNext" onclick="go('do')" disabled>Try it yourself &nbsp;→</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DO -->
+  <section class="screen" id="s-do">
+    <div class="card">
+      <p class="eyebrow">Beat 2 · Do</p>
+      <h2>Build a real EIRP budget. Break it. Feel the rules.</h2>
+      <p class="lede">Slide these and watch the power. EIRP is just <b>transmit power + antenna gain −
+        cable loss</b>, all in dB.</p>
+      <div class="ctrls">
+        <div class="ctrl"><label>Transmit power <span class="v"><span id="txv">20</span> dBm</span></label>
+          <input type="range" id="tx" min="0" max="30" value="20"></div>
+        <div class="ctrl"><label>Antenna gain <span class="v"><span id="gnv">6</span> dBi</span></label>
+          <input type="range" id="gn" min="0" max="24" value="6"></div>
+        <div class="ctrl"><label>Cable loss <span class="v"><span id="lsv">2</span> dB</span></label>
+          <input type="range" id="ls" min="0" max="10" value="2"></div>
+      </div>
+      <div class="readout">
+        <div class="stack" id="stack"></div>
+        <div class="eirp">EIRP = <b class="num" id="eirp">24</b> dBm
+          &nbsp;·&nbsp; that’s <span class="num" id="mw">251</span> mW of radiated power</div>
+        <div class="hint" id="doHint">Notice: every <b>+3 dB doubles</b> the power · <b>+10 dB is 10×</b>.
+          Try pushing gain up 3 and watch mW.</div>
+      </div>
+      <div class="actions">
+        <div class="spacer"></div>
+        <button class="btn" onclick="go('recall')">Got the feel — check me &nbsp;→</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECALL -->
+  <section class="screen" id="s-recall">
+    <div class="card">
+      <p class="eyebrow">Beat 3 · Recall</p>
+      <h2 id="recallHead">Let’s see what stuck. No pressure — this doesn’t count.</h2>
+      <p class="lede">Getting one wrong here is <i>how you learn it</i>. That’s the point.</p>
+      <div class="q" id="quiz"></div>
+      <div class="fb" id="fb"></div>
+      <div class="actions">
+        <div class="spacer"></div>
+        <button class="btn" id="recallNext" onclick="go('space')" disabled>Next &nbsp;→</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPACE -->
+  <section class="screen" id="s-space">
+    <div class="card">
+      <p class="eyebrow">Beat 4 · Lock it in</p>
+      <h2>You’ve got it now. Here’s how we keep it.</h2>
+      <p class="lede" id="spaceLede">Cramming fades in days. We’ll quietly resurface dB at widening
+        intervals — each time you recall it, it moves further into long-term memory. You don’t schedule
+        anything; it just shows up.</p>
+      <div class="timeline" id="timeline"></div>
+      <div class="calm"><span class="ic">🌱</span><div>This is <b>spaced repetition</b> — the single
+        most proven way to make things stick. It’s built into the flow so you never have to think about it.</div></div>
+      <div class="actions">
+        <div class="spacer"></div>
+        <button class="btn" onclick="go('sim')">One last thing — rehearse the exam &nbsp;→</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIMULATE -->
+  <section class="screen" id="s-sim">
+    <div class="card" id="simCard">
+      <p class="eyebrow">Beat 5 · Rehearse</p>
+      <h2 id="simHead">The exam room, with the fear taken out.</h2>
+      <div id="simPre">
+        <p class="lede" id="simPreLede">We’ll show you one question exactly like the real exam — but the
+          stakes are zero. The point is to make the real room feel familiar, not scary.</p>
+        <div class="breathe"><span></span></div>
+        <p style="text-align:center;color:var(--muted);font-size:14px" id="breatheTxt">
+          Take one slow breath with the circle. Ready when you are.</p>
+        <div class="actions"><div class="spacer"></div>
+          <button class="btn" onclick="startSim()">I’m ready &nbsp;→</button><div class="spacer"></div></div>
+      </div>
+      <div id="simQ" style="display:none">
+        <div class="q">
+          <div class="stem">An AP transmits at <b>15 dBm</b> into a <b>9 dBi</b> antenna, with
+            <b>3 dB</b> of cable loss. What is the EIRP?</div>
+          <div class="opts" id="simOpts"></div>
+        </div>
+        <div class="fb" id="simFb"></div>
+        <div class="actions"><div class="spacer"></div>
+          <button class="btn" id="simNext" onclick="go('done')" disabled>See where you landed &nbsp;→</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DONE -->
+  <section class="screen" id="s-done">
+    <div class="card">
+      <p class="eyebrow">One concept down</p>
+      <h2>You just learned dB / dBm / EIRP — the way it should’ve been taught the first time.</h2>
+      <span class="pill">✓ Concept mastered · confidence up</span>
+      <div class="meter"><div class="top"><span>Understanding</span><b><span id="m1n">0</span>%</b></div>
+        <div class="track"><i id="m1"></i></div></div>
+      <div class="meter"><div class="top"><span>Exam readiness (this concept)</span><b><span id="m2n">0</span>%</b></div>
+        <div class="track"><i id="m2"></i></div></div>
+      <div class="calm" id="doneAdapt"><span class="ic">🎯</span><div id="doneAdaptTxt"></div></div>
+      <p>That was <b>one</b> concept through the loop. A full CWNA is ~40 of these — spectrum, path loss,
+        antennas, roaming — each built the same way, each spaced so it’s still there on exam day.</p>
+      <div class="actions">
+        <button class="btn" onclick="go('welcome');resetLoop()">↻ Walk it again</button>
+        <button class="btn ghost" onclick="go('do')">Replay just the interactive</button>
+      </div>
+      <p class="fine">RF Academy — pilot proof · the method generalizes to any cert · built for the
+        learners the system leaves behind.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement, tb=document.getElementById('themeBtn');
+  function sysDark(){return window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches}
+  var theme=sysDark()?'dark':'light';
+  tb.onclick=function(){theme=theme==='dark'?'light':'dark';root.setAttribute('data-theme',theme);draw()};
+})();
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- state ---------- */
+var profile={anx:false,foc:false,ret:false};
+var order=['welcome','onboard','watch','do','recall','space','sim','done'];
+var loopBeats=['watch','do','recall','space','sim'];
+var cur='welcome';
+
+/* ---------- beat rail ---------- */
+var railEl=document.getElementById('rail');
+var beatLbl={watch:'Watch',do:'Do',recall:'Recall',space:'Lock in',sim:'Rehearse'};
+function buildRail(){railEl.innerHTML='';loopBeats.forEach(function(b){
+  var d=document.createElement('div');d.className='seg';d.dataset.b=b;
+  d.innerHTML='<div class="bar"></div><div class="lbl">'+beatLbl[b]+'</div>';railEl.appendChild(d);});}
+buildRail();
+function updRail(){var idx=loopBeats.indexOf(cur);
+  [].forEach.call(railEl.children,function(seg,i){seg.className='seg'+(i<idx?' done':'')+(i===idx?' active':'');});
+  railEl.style.display=idx>=0?'flex':'none';}
+
+function go(name){
+  document.getElementById('s-'+cur).classList.remove('on');
+  cur=name;
+  var el=document.getElementById('s-'+name); el.classList.add('on');
+  window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+  updRail();
+  if(name==='watch'){startWatch();} else {stopWatch();}
+  if(name==='space'){buildTimeline();}
+  if(name==='sim'){resetSim();}
+  if(name==='done'){fillDone();}
+}
+
+/* ---------- onboarding ---------- */
+var chips=document.getElementById('chips');
+chips.addEventListener('click',function(e){var c=e.target.closest('.chip');if(!c)return;
+  var k=c.dataset.k;profile[k]=!profile[k];c.classList.toggle('on',profile[k]);});
+function anyProfile(){return profile.anx||profile.foc||profile.ret;}
+function finishOnboard(){applyProfile();go('watch');}
+function skipOnboard(){profile={anx:false,foc:false,ret:false};
+  [].forEach.call(chips.children,function(c){c.classList.remove('on')});applyProfile();go('watch');}
+
+function applyProfile(){
+  // adaptive copy tweaks — presentation-level, honest
+  var wi=document.getElementById('watchIntro');
+  if(profile.foc) wi.textContent='Short and visual — it plays in 90 seconds, broken into 5 quick beats. Replay any part.';
+  else wi.textContent='A 90-second animated walk-through. It plays itself; replay any part.';
+  var rh=document.getElementById('recallHead');
+  if(profile.anx) rh.textContent='Just checking in — this is practice, it truly doesn’t count.';
+  var sl=document.getElementById('spaceLede');
+  if(profile.ret) sl.textContent='Since “it doesn’t stick” is the thing — this is your fix. We resurface dB at widening intervals; each recall pushes it deeper. You schedule nothing.';
+  var breatheTxt=document.getElementById('breatheTxt');
+  if(!profile.anx){document.querySelector('#s-sim .breathe').style.display='none';
+    breatheTxt.textContent='One question, exactly like the real exam. Zero stakes. Ready when you are.';}
+}
+
+/* ---------- WATCH: animated explainer ---------- */
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d'), W=cv.width, H=cv.height;
+var scenes=[
+  {t:3.4,cap:'Radios cover a <b>huge</b> range of power — from 100 mW down to a millionth of a mW. Writing those numbers is miserable.'},
+  {t:4.2,cap:'So we use <b>decibels</b>. <b>dBm</b> is power compared to 1 mW, on a log scale. Now the whole range fits on one tidy ruler.'},
+  {t:4.6,cap:'Two rules unlock everything. <b>+10 dB = 10× the power.</b> <b>+3 dB = double.</b> Watch: 20 dBm is 100 mW → add 3 dB → 200 mW.'},
+  {t:5.0,cap:'Your radiated power — <b>EIRP</b> — is just <b>transmit power + antenna gain − cable loss</b>. Because it’s all dB, you simply add and subtract.'},
+  {t:3.4,cap:'That’s the trick: <b>dB turns multiplication into addition.</b> That’s all dBm and EIRP ever were.'}
+];
+var si=0, st=0, playing=false, raf=null, last=0;
+var sbar=document.getElementById('scenebar'), capEl=document.getElementById('caption');
+function buildScenebar(){sbar.innerHTML='';scenes.forEach(function(_,i){var b=document.createElement('i');
+  b.onclick=function(){jump(i)};sbar.appendChild(b);});}
+buildScenebar();
+function updScenebar(){[].forEach.call(sbar.children,function(b,i){
+  b.className=i<si?'seen':(i===si?'on':'');});}
+function col(v){return getComputedStyle(root).getPropertyValue(v).trim();}
+
+function drawScene(i,p){ // p 0..1 progress within scene
+  ctx.clearRect(0,0,W,H);
+  var ink=col('--ink'),mut=col('--muted'),acc=col('--accent'),good=col('--good'),
+      warm=col('--warm'),line=col('--line'),soft=col('--accent-soft');
+  ctx.textBaseline='middle';
+  if(i===0){ // range of power
+    ctx.fillStyle=mut;ctx.font='600 30px system-ui';ctx.textAlign='center';
+    ctx.fillText('milliwatts (mW)',W/2,60);
+    var vals=[{x:180,t:'100 mW'},{x:430,t:'1 mW'},{x:700,t:'0.001 mW'},{x:960,t:'0.000001 mW'}];
+    vals.forEach(function(v,k){var on=p> k/5;
+      ctx.globalAlpha=on?1:0.15;ctx.fillStyle=k===0?acc:ink;ctx.font='700 34px ui-monospace';
+      ctx.fillText(v.t,v.x,H/2);ctx.globalAlpha=1;});
+    ctx.fillStyle=warm;ctx.font='italic 24px system-ui';
+    if(p>0.8)ctx.fillText('…too many zeros.',W/2,H-70);
+  }
+  else if(i===1){ // ruler mW <-> dBm
+    var y=H/2, x0=120, x1=W-120;
+    ctx.strokeStyle=line;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x0+(x1-x0)*p,y);ctx.stroke();
+    var ticks=[{d:'0 dBm',m:'1 mW'},{d:'10 dBm',m:'10 mW'},{d:'20 dBm',m:'100 mW'},{d:'30 dBm',m:'1000 mW'}];
+    ticks.forEach(function(t,k){var tx=x0+(x1-x0)*(k/3);if((k/3)>p+0.02)return;
+      ctx.strokeStyle=acc;ctx.beginPath();ctx.moveTo(tx,y-14);ctx.lineTo(tx,y+14);ctx.stroke();
+      ctx.fillStyle=ink;ctx.font='700 26px ui-monospace';ctx.textAlign='center';ctx.fillText(t.d,tx,y-44);
+      ctx.fillStyle=mut;ctx.font='500 20px ui-monospace';ctx.fillText(t.m,tx,y+44);});
+    ctx.fillStyle=acc;ctx.font='700 28px system-ui';ctx.textAlign='center';
+    if(p>0.9)ctx.fillText('one ruler, whole range',W/2,H-40);
+  }
+  else if(i===2){ // doubling bars 100 -> 200
+    var baseY=H-90, maxH=300, unit=maxH/220;
+    function bar(x,mw,lbl,dbm,c,alpha){ctx.globalAlpha=alpha;var h=mw*unit;
+      ctx.fillStyle=c;roundRect(x,baseY-h,150,h,8);ctx.fill();
+      ctx.fillStyle=col('--surface');ctx.font='700 22px ui-monospace';ctx.textAlign='center';
+      ctx.fillStyle=ink;ctx.fillText(dbm,x+75,baseY-h-46);
+      ctx.fillStyle=mut;ctx.font='600 19px ui-monospace';ctx.fillText(mw+' mW',x+75,baseY-h-20);
+      ctx.globalAlpha=1;}
+    bar(300,100,'',' 20 dBm',acc,1);
+    var grow=Math.min(1,p*1.6);
+    bar(620,Math.round(100+100*grow),'',' 23 dBm',good,p>0.25?1:0.2);
+    ctx.fillStyle=warm;ctx.font='800 40px system-ui';ctx.textAlign='center';
+    if(p>0.35){ctx.fillText('+3 dB',530,baseY-260);}
+    ctx.fillStyle=mut;ctx.font='600 22px system-ui';
+    if(p>0.7)ctx.fillText('+3 dB → double the power',W/2,60);
+  }
+  else if(i===3){ // EIRP stack
+    var cx=W/2, top=90, seg=[{v:'Tx  20',c:acc,h:150},{v:'+ Gain 6',c:good,h:60},{v:'− Loss 2',c:warm,h:44}];
+    var x=260,w=W-520,yy=top, order2=[0,1,2];
+    var labels=['Transmit power','Antenna gain','Cable loss'];
+    var shown=Math.floor(p*3.2);
+    var acc2=0;
+    [ {v:'Transmit  +20',c:acc},{v:'Antenna gain  +6',c:good},{v:'Cable loss  −2',c:warm} ].forEach(function(s,k){
+      if(k>shown)return; var h=60;
+      ctx.fillStyle=s.c;roundRect(x,yy,w,52,8);ctx.fill();
+      ctx.fillStyle=k===2?'#3a2a08':'#fff';ctx.font='700 24px system-ui';ctx.textAlign='left';
+      ctx.fillText(s.v+' dB',x+24,yy+27);yy+=64;});
+    if(p>0.85){ctx.fillStyle=ink;ctx.font='800 34px ui-monospace';ctx.textAlign='center';
+      ctx.fillText('= EIRP 24 dBm',cx,yy+34);}
+  }
+  else if(i===4){ // summary
+    ctx.textAlign='center';
+    ctx.fillStyle=acc;ctx.font='800 46px system-ui';
+    ctx.fillText('× → +',W/2,H/2-40);
+    ctx.fillStyle=ink;ctx.font='700 30px system-ui';
+    ctx.globalAlpha=Math.min(1,p*1.5);
+    ctx.fillText('decibels turn multiplication into addition',W/2,H/2+40);
+    ctx.globalAlpha=1;
+  }
+}
+function roundRect(x,y,w,h,r){r=Math.min(r,h/2,w/2);ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function draw(){drawScene(si,Math.min(1,st/scenes[si].t));}
+
+function tick(ts){if(!playing)return;if(!last)last=ts;var dt=(ts-last)/1000;last=ts;
+  st+=dt;draw();
+  if(st>=scenes[si].t){ if(si<scenes.length-1){si++;st=0;capEl.innerHTML=scenes[si].cap;updScenebar();}
+    else{playing=false;document.getElementById('playBtn').innerHTML='↻ Replay';
+      document.getElementById('watchNext').disabled=false;return;} }
+  raf=requestAnimationFrame(tick);}
+function startWatch(){si=0;st=0;capEl.innerHTML=scenes[0].cap;updScenebar();draw();
+  if(reduce){playing=false;renderAllStatic();document.getElementById('watchNext').disabled=false;
+    document.getElementById('playBtn').style.display='none';return;}
+  playing=true;last=0;document.getElementById('playBtn').innerHTML='⏸ Pause';
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);}
+function stopWatch(){playing=false;cancelAnimationFrame(raf);}
+function togglePlay(){var b=document.getElementById('playBtn');
+  if(si>=scenes.length-1&&!playing){replay();return;}
+  playing=!playing;b.innerHTML=playing?'⏸ Pause':'▶ Play';
+  if(playing){last=0;raf=requestAnimationFrame(tick);}}
+function replay(){si=0;st=0;capEl.innerHTML=scenes[0].cap;updScenebar();playing=true;last=0;
+  document.getElementById('playBtn').innerHTML='⏸ Pause';document.getElementById('watchNext').disabled=false;
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);}
+function jump(i){si=i;st=0;capEl.innerHTML=scenes[i].cap;updScenebar();draw();}
+function renderAllStatic(){si=scenes.length-1;st=scenes[si].t;capEl.innerHTML=scenes[si].cap;updScenebar();draw();}
+
+/* ---------- DO: interactive EIRP ---------- */
+var tx=document.getElementById('tx'),gn=document.getElementById('gn'),ls=document.getElementById('ls');
+function mW(dbm){return Math.pow(10,dbm/10);}
+function fmtMw(v){return v>=1000?(v/1000).toFixed(2)+'k':v>=100?Math.round(v):v>=10?v.toFixed(1):v.toFixed(2);}
+function updateDo(){
+  var t=+tx.value,g=+gn.value,l=+ls.value,e=t+g-l;
+  document.getElementById('txv').textContent=t;
+  document.getElementById('gnv').textContent=g;
+  document.getElementById('lsv').textContent=l;
+  document.getElementById('eirp').textContent=e;
+  document.getElementById('mw').textContent=fmtMw(mW(e));
+  var stk=document.getElementById('stack');
+  var tot=t+g+l||1;
+  stk.innerHTML='<div class="seg-tx" style="flex-basis:'+(t/tot*100)+'%">Tx '+t+'</div>'+
+    '<div class="seg-gain" style="flex-basis:'+(g/tot*100)+'%">+'+g+'</div>'+
+    '<div class="seg-loss" style="flex-basis:'+(l/tot*100)+'%">−'+l+'</div>';
+}
+[tx,gn,ls].forEach(function(s){s.addEventListener('input',updateDo)});
+updateDo();
+
+/* ---------- RECALL ---------- */
+var recallQ={stem:'A radio at <b>20 dBm</b> gets a <b>+3 dB</b> antenna. Roughly what happens to the power?',
+  opts:[{t:'It quadruples — 100 mW jumps to ~400 mW',ok:false,why:'+3 dB doubles (2×), it doesn’t quadruple. You’d need +6 dB for 4×. So 100 → ~200 mW.'},
+        {t:'It doubles — from 100 mW to about 200 mW',ok:true,why:'Exactly. +3 dB = 2×, and 20 dBm = 100 mW, so you land at ~200 mW (23 dBm).'},
+        {t:'It goes up by 3 mW',ok:false,why:'Nearly everyone reaches for this at first. dB is a ratio, not a straight add of mW — +3 dB multiplies by 2, it doesn’t add 3 mW.'},
+        {t:'It increases 10×',ok:false,why:'That’s the +10 dB rule. +3 dB is the doubling rule — easy to swap. +10 dB → 10×, +3 dB → 2×.'}]};
+function buildQuiz(){var q=document.getElementById('quiz');
+  q.innerHTML='<div class="stem">'+recallQ.stem+'</div><div class="opts" id="ropts"></div>';
+  var wrap=document.getElementById('ropts');
+  recallQ.opts.forEach(function(o,i){var b=document.createElement('button');b.className='opt';
+    b.innerHTML=o.t;b.onclick=function(){answerRecall(i,b)};wrap.appendChild(b);});}
+function answerRecall(i,btn){
+  var o=recallQ.opts[i],fb=document.getElementById('fb');
+  [].forEach.call(document.getElementById('ropts').children,function(b){b.onclick=null;b.style.cursor='default';});
+  var correctIdx=recallQ.opts.findIndex(function(x){return x.ok});
+  document.getElementById('ropts').children[correctIdx].classList.add('right');
+  if(o.ok){fb.className='fb show good';fb.innerHTML='<b>Yes.</b> '+o.why;score.correct++;}
+  else{btn.classList.add('chosen-wrong');fb.className='fb show soft';
+    fb.innerHTML='<b>Not yet — and that’s fine.</b> '+o.why+'<br><br>This is exactly the mix-up we just locked in. You’ll have it now.';}
+  score.answered++;
+  document.getElementById('recallNext').disabled=false;
+}
+var score={correct:0,answered:0,simCorrect:false};
+
+/* ---------- SPACE timeline ---------- */
+function buildTimeline(){var tl=document.getElementById('timeline');
+  var nodes=[{t:'Today',s:'learned',f:false},{t:'2 days',s:'quick recall',f:true},
+    {t:'5 days',s:'again',f:true},{t:'12 days',s:'locked',f:true},{t:'Exam day',s:'still there',f:true}];
+  tl.innerHTML='';nodes.forEach(function(n,i){
+    if(i)tl.insertAdjacentHTML('beforeend','<div class="conn"></div>');
+    tl.insertAdjacentHTML('beforeend','<div class="node"><div class="ball'+(n.f?' future':'')+'"></div>'+
+      '<div class="t">'+n.t+'<small>'+n.s+'</small></div></div>');});}
+
+/* ---------- SIMULATE ---------- */
+function resetSim(){document.getElementById('simPre').style.display='';
+  document.getElementById('simQ').style.display='none';
+  document.getElementById('simNext').disabled=true;
+  document.getElementById('simFb').className='fb';}
+function startSim(){document.getElementById('simPre').style.display='none';
+  document.getElementById('simQ').style.display='';buildSim();}
+function buildSim(){ // 15 + 9 - 3 = 21 dBm
+  var opts=[{t:'21 dBm',ok:true},{t:'27 dBm',ok:false,why:'That’s 15+9+3 — you added the cable loss instead of subtracting it. Loss comes off: 15 + 9 − 3 = 21.'},
+    {t:'24 dBm',ok:false,why:'That forgot the cable loss entirely (15+9). Subtract the 3 dB loss → 21 dBm.'},
+    {t:'6 dBm',ok:false,why:'That subtracted the gain. Gain adds, loss subtracts: 15 + 9 − 3 = 21 dBm.'}];
+  var wrap=document.getElementById('simOpts');wrap.innerHTML='';
+  opts.forEach(function(o){var b=document.createElement('button');b.className='opt';b.textContent=o.t;
+    b.onclick=function(){var fb=document.getElementById('simFb');
+      [].forEach.call(wrap.children,function(x){x.onclick=null;x.style.cursor='default';});
+      wrap.children[0].classList.add('right');
+      if(o.ok){fb.className='fb show good';fb.innerHTML='<b>Nailed it — 21 dBm.</b> 15 + 9 − 3. That’s an exam question, done cold.';score.simCorrect=true;}
+      else{b.classList.add('chosen-wrong');fb.className='fb show soft';fb.innerHTML='<b>So close.</b> '+o.why;}
+      document.getElementById('simNext').disabled=false;};
+    wrap.appendChild(b);});}
+
+/* ---------- DONE ---------- */
+function fillDone(){
+  var understanding=Math.round(70+ (score.correct/Math.max(1,score.answered))*25);
+  var readiness=score.simCorrect?92:74;
+  animateMeter('m1','m1n',Math.min(97,understanding));
+  animateMeter('m2','m2n',readiness);
+  var txt='';
+  if(profile.anx)txt+='You rehearsed the exam room and it was fine — that’s the freeze getting smaller. ';
+  if(profile.foc)txt+='You stayed with it because it moved and it was short — that’s the format working with you, not against you. ';
+  if(profile.ret)txt+='dB is now on your spaced schedule, so it won’t evaporate this time. ';
+  if(!txt)txt='You ran a full learning loop in five minutes — watch, do, recall, space, rehearse. ';
+  txt+='This is how every concept will feel.';
+  document.getElementById('doneAdaptTxt').innerHTML=txt;
+}
+function animateMeter(bar,num,val){var i=document.getElementById(bar),n=document.getElementById(num);
+  setTimeout(function(){i.style.width=val+'%';},120);
+  if(reduce){n.textContent=val;return;}
+  var c=0;var iv=setInterval(function(){c+=Math.ceil(val/28);if(c>=val){c=val;clearInterval(iv);}
+    n.textContent=c;},22);}
+
+function resetLoop(){score={correct:0,answered:0,simCorrect:false};buildQuiz();
+  document.getElementById('fb').className='fb';document.getElementById('recallNext').disabled=true;
+  tx.value=20;gn.value=6;ls.value=2;updateDo();}
+
+buildQuiz();
+window.go=go;window.finishOnboard=finishOnboard;window.skipOnboard=skipOnboard;
+window.togglePlay=togglePlay;window.replay=replay;window.startSim=startSim;window.resetLoop=resetLoop;
+</script>
