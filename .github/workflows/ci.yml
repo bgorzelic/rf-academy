@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  html-validate:
+    name: Validate prototype HTML
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install html5validator
+        run: pip install html5validator
+
+      - name: Validate prototype/rf-loop.html
+        run: |
+          # rf-loop.html is an intentional HTML fragment (starts at <title>, no
+          # doctype/<html>) — it is served wrapped in a document skeleton, so
+          # validate it the same way.
+          mkdir -p "$RUNNER_TEMP/wrapped"
+          {
+            printf '<!doctype html>\n<html lang="en">\n'
+            cat prototype/rf-loop.html
+            printf '\n</html>\n'
+          } > "$RUNNER_TEMP/wrapped/rf-loop.html"
+          # Ignores:
+          # - <div> inside <button>: known, browser-safe deviation kept as-is
+          #   in the prototype (spec wants phrasing content there).
+          # - "error: CSS:": vnu's CSS checker predates modern CSS (text-wrap,
+          #   font-weight 650, current gradient syntax) — this gate is for
+          #   HTML structure only.
+          html5validator \
+            --root "$RUNNER_TEMP/wrapped" \
+            --ignore-re 'Element .div. not allowed as child of element .button.' \
+                        'error: CSS:'
